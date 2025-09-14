@@ -1,0 +1,472 @@
+{
+	"info": {
+		"_postman_id": "12345678-1234-1234-1234-123456789012",
+		"name": "User Profile Service",
+		"description": "Коллекция тестов для сервиса управления пользователями и профилями",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "accessToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "refreshToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "userId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "1. Регистрация пользователя",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Используем реальные данные",
+							"const email = 'user1@example.com';",
+							"const firstName = 'Иван';",
+							"const lastName = 'Петров';",
+							"const password = 'password123';",
+							"",
+							"// Устанавливаем переменные",
+							"pm.collectionVariables.set('email', email);",
+							"pm.collectionVariables.set('firstName', firstName);",
+							"pm.collectionVariables.set('lastName', lastName);",
+							"pm.collectionVariables.set('password', password);",
+							"",
+							"// Обновляем тело запроса",
+							"pm.request.body.raw = JSON.stringify({",
+							"    \"email\": email,",
+							"    \"password\": password,",
+							"    \"first_name\": firstName,",
+							"    \"last_name\": lastName",
+							"});",
+							"",
+							"// Проверяем ответ",
+							"pm.test('Статус код 201', function () {",
+							"    pm.response.to.have.status(201);",
+							"});",
+							"",
+							"pm.test('Ответ содержит токены', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('access_token');",
+							"    pm.expect(jsonData.data).to.have.property('refresh_token');",
+							"    pm.expect(jsonData.data).to.have.property('user');",
+							"});",
+							"",
+							"// Сохраняем токены и ID пользователя",
+							"if (pm.response.code === 201) {",
+							"    const jsonData = pm.response.json();",
+							"    pm.collectionVariables.set('accessToken', jsonData.data.access_token);",
+							"    pm.collectionVariables.set('refreshToken', jsonData.data.refresh_token);",
+							"    pm.collectionVariables.set('userId', jsonData.data.user.id);",
+							"    console.log('Пользователь зарегистрирован:', jsonData.data.user);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"user1@example.com\",\n    \"password\": \"password123\",\n    \"first_name\": \"Иван\",\n    \"last_name\": \"Петров\"\n}"
+				},
+				"url": {
+					"raw": "http://arch.homework/api/v1/auth/register",
+					"host": [
+						"http://arch.homework"
+					],
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"register"
+					]
+				}
+			}
+		},
+		{
+			"name": "2. Проверка доступа без аутентификации - получение профиля",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Статус код 401', function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test('Ответ содержит ошибку аутентификации', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('error');",
+							"    pm.expect(jsonData.error).to.include('аутентификации');",
+							"});",
+							"",
+							"console.log('Доступ без токена заблокирован:', pm.response.json());"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://arch.homework/api/v1/profile",
+					"host": [
+						"http://arch.homework"
+					],
+					"path": [
+						"api",
+						"v1",
+						"profile"
+					]
+				}
+			}
+		},
+		{
+			"name": "3. Проверка доступа без аутентификации - изменение профиля",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Статус код 401', function () {",
+							"    pm.response.to.have.status(401);",
+							"});",
+							"",
+							"pm.test('Ответ содержит ошибку аутентификации', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('error');",
+							"    pm.expect(jsonData.error).to.include('аутентификации');",
+							"});",
+							"",
+							"console.log('Изменение профиля без токена заблокировано:', pm.response.json());"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"phone\": \"+7-999-123-45-67\",\n    \"address\": \"ул. Тестовая, д. 1\",\n    \"city\": \"Москва\",\n    \"country\": \"Россия\",\n    \"bio\": \"Тестовый пользователь\"\n}"
+				},
+				"url": {
+					"raw": "http://arch.homework/api/v1/profile",
+					"host": [
+						"http://arch.homework"
+					],
+					"path": [
+						"api",
+						"v1",
+						"profile"
+					]
+				}
+			}
+		},
+		{
+			"name": "4. Вход пользователя",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Используем реальные данные",
+							"const email = 'user1@example.com';",
+							"const password = 'password123';",
+							"",
+							"// Обновляем тело запроса",
+							"pm.request.body.raw = JSON.stringify({",
+							"    \"email\": email,",
+							"    \"password\": password",
+							"});",
+							"",
+							"pm.test('Статус код 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Ответ содержит токены', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('access_token');",
+							"    pm.expect(jsonData.data).to.have.property('refresh_token');",
+							"    pm.expect(jsonData.data).to.have.property('user');",
+							"});",
+							"",
+							"// Сохраняем токены",
+							"if (pm.response.code === 200) {",
+							"    const jsonData = pm.response.json();",
+							"    pm.collectionVariables.set('accessToken', jsonData.data.access_token);",
+							"    pm.collectionVariables.set('refreshToken', jsonData.data.refresh_token);",
+							"    console.log('Пользователь вошел в систему:', jsonData.data.user);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"email\": \"user1@example.com\",\n    \"password\": \"password123\"\n}"
+				},
+				"url": {
+					"raw": "http://arch.homework/api/v1/auth/login",
+					"host": [
+						"http://arch.homework"
+					],
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"login"
+					]
+				}
+			}
+		},
+		{
+			"name": "5. Получение профиля пользователя",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Статус код 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Ответ содержит данные профиля', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('user');",
+							"    pm.expect(jsonData.data).to.have.property('profile');",
+							"    pm.expect(jsonData.data.user.id).to.eql(parseInt(pm.collectionVariables.get('userId')));",
+							"});",
+							"",
+							"console.log('Профиль пользователя получен:', pm.response.json());"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					}
+				],
+				"url": {
+					"raw": "http://arch.homework/api/v1/profile",
+					"host": [
+						"http://arch.homework"
+					],
+					"path": [
+						"api",
+						"v1",
+						"profile"
+					]
+				}
+			}
+		},
+		{
+			"name": "6. Изменение профиля пользователя",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// Используем реальные данные для обновления профиля",
+							"const phone = '+7-999-123-45-67';",
+							"const address = 'ул. Обновленная, д. 1';",
+							"const city = 'Москва';",
+							"const bio = 'Обновленная биография пользователя';",
+							"",
+							"// Устанавливаем переменные",
+							"pm.collectionVariables.set('updatedPhone', phone);",
+							"pm.collectionVariables.set('updatedAddress', address);",
+							"pm.collectionVariables.set('updatedCity', city);",
+							"pm.collectionVariables.set('updatedBio', bio);",
+							"",
+							"// Обновляем тело запроса",
+							"pm.request.body.raw = JSON.stringify({",
+							"    \"phone\": phone,",
+							"    \"address\": address,",
+							"    \"city\": city,",
+							"    \"country\": \"Россия\",",
+							"    \"bio\": bio",
+							"});",
+							"",
+							"pm.test('Статус код 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Профиль обновлен', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData.data).to.have.property('profile');",
+							"    pm.expect(jsonData.data.profile.phone).to.eql(phone);",
+							"    pm.expect(jsonData.data.profile.address).to.eql(address);",
+							"    pm.expect(jsonData.data.profile.city).to.eql(city);",
+							"    pm.expect(jsonData.data.profile.bio).to.eql(bio);",
+							"});",
+							"",
+							"console.log('Профиль пользователя обновлен:', pm.response.json());"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					},
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"phone\": \"+7-999-123-45-67\",\n    \"address\": \"ул. Тестовая, д. 1\",\n    \"city\": \"Москва\",\n    \"country\": \"Россия\",\n    \"bio\": \"Тестовый пользователь\"\n}"
+				},
+				"url": {
+					"raw": "http://arch.homework/api/v1/profile",
+					"host": [
+						"http://arch.homework"
+					],
+					"path": [
+						"api",
+						"v1",
+						"profile"
+					]
+				}
+			}
+		},
+		{
+			"name": "7. Проверка изменений профиля пользователя",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Статус код 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Профиль содержит обновленные данные', function () {",
+							"    const jsonData = pm.response.json();",
+							"    const profile = jsonData.data.profile;",
+							"    ",
+							"    pm.expect(profile.phone).to.eql('+7-999-123-45-67');",
+							"    pm.expect(profile.address).to.eql('ул. Обновленная, д. 1');",
+							"    pm.expect(profile.city).to.eql('Москва');",
+							"    pm.expect(profile.bio).to.eql('Обновленная биография пользователя');",
+							"});",
+							"",
+							"console.log('Проверка обновленного профиля пользователя:', pm.response.json());"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					}
+				],
+				"url": {
+					"raw": "http://arch.homework/api/v1/profile",
+					"host": [
+						"http://arch.homework"
+					],
+					"path": [
+						"api",
+						"v1",
+						"profile"
+					]
+				}
+			}
+		},
+		{
+			"name": "8. Выход пользователя",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test('Статус код 200', function () {",
+							"    pm.response.to.have.status(200);",
+							"});",
+							"",
+							"pm.test('Ответ содержит сообщение об успешном выходе', function () {",
+							"    const jsonData = pm.response.json();",
+							"    pm.expect(jsonData).to.have.property('message');",
+							"    pm.expect(jsonData.message).to.include('выход');",
+							"});",
+							"",
+							"console.log('Пользователь вышел из системы:', pm.response.json());"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Authorization",
+						"value": "Bearer {{accessToken}}"
+					}
+				],
+				"url": {
+					"raw": "http://arch.homework/api/v1/auth/logout",
+					"host": [
+						"http://arch.homework"
+					],
+					"path": [
+						"api",
+						"v1",
+						"auth",
+						"logout"
+					]
+				}
+			}
+		}
+	]
+}

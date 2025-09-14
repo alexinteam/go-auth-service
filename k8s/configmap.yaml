@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-profile-config
+  namespace: user-profile
+data:
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_USER: "postgres"
+  DB_NAME: "user_profile"
+  DB_SSL_MODE: "disable"
+  REDIS_HOST: "redis"
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  SERVER_PORT: "8080"
+  JWT_ACCESS_TOKEN_TTL: "15"
+  JWT_REFRESH_TOKEN_TTL: "7"

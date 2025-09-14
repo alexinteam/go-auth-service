@@ -1,0 +1,85 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: user-profile-migrate
+  namespace: user-profile
+  labels:
+    app: user-profile-migrate
+spec:
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: user-profile-migrate
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: migrate
+        image: alexinteam/user-profile-service:latest
+        command: ["./user-profile-service", "migrate"]
+        env:
+        - name: DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: DB_HOST
+        - name: DB_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: DB_PORT
+        - name: DB_USER
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: DB_USER
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: POSTGRES_PASSWORD
+        - name: DB_NAME
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: DB_NAME
+        - name: DB_SSL_MODE
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: DB_SSL_MODE
+        - name: REDIS_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: REDIS_HOST
+        - name: REDIS_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: REDIS_PORT
+        - name: REDIS_DB
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: REDIS_DB
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: JWT_SECRET
+        - name: JWT_ACCESS_TOKEN_TTL
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: JWT_ACCESS_TOKEN_TTL
+        - name: JWT_REFRESH_TOKEN_TTL
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: JWT_REFRESH_TOKEN_TTL
+        - name: SERVER_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: user-profile-config
+              key: SERVER_PORT

@@ -1,0 +1,55 @@
+# Git
+.git
+.gitignore
+
+# Documentation
+*.md
+README.md
+ARCHITECTURE.md
+PROJECT_STRUCTURE.md
+TESTING.md
+INSTALLATION.md
+
+# Docker files
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-push.sh
+
+# Kubernetes and Helm
+k8s/
+helm/
+
+# Postman
+postman/
+
+# Test files
+test_*
+*_test.go
+run-tests.sh
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+
+# Build artifacts
+user-profile-service
+main
+
+# Environment files
+.env
+.env.local
+env.example
